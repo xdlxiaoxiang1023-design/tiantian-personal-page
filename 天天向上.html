@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天天向上</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #2d3054;
+            --navy-light: #3d4070;
+            --peach: #e8956a;
+            --peach-light: #f0a87e;
+            --peach-dark: #d47a50;
+            --bg: #faf8f5;
+            --bg-card: #ffffff;
+            --text-primary: #2d3054;
+            --text-secondary: #6b6e8a;
+            --text-light: #9a9cb5;
+            --border: #e8e6e1;
+            --shadow: rgba(45, 48, 84, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== Splash Screen ===== */
+        .splash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .splash.hidden {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .splash-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--navy);
+            letter-spacing: 8px;
+            margin-bottom: 16px;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .splash-subtitle {
+            font-size: 16px;
+            color: var(--text-light);
+            letter-spacing: 4px;
+            margin-bottom: 48px;
+            animation: fadeInUp 1s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        .splash-enter {
+            font-size: 14px;
+            color: var(--peach);
+            letter-spacing: 2px;
+            animation: fadeInUp 1s ease 0.6s forwards, pulse-text 2s ease-in-out infinite 1.6s;
+            opacity: 0;
+        }
+
+        .splash-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--peach);
+            border-radius: 50%;
+            margin-top: 32px;
+            animation: fadeInUp 1s ease 0.9s forwards;
+            opacity: 0;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(250, 248, 245, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 48px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled { box-shadow: 0 2px 20px var(--shadow); }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--navy);
+            cursor: pointer;
+        }
+
+        .nav-logo-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--peach), var(--peach-dark));
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .nav-logo-icon svg { width: 18px; height: 18px; fill: white; }
+
+        .nav-logo-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 18px; font-weight: 600; letter-spacing: 1px;
+        }
+
+        .nav-links { display: flex; list-style: none; gap: 36px; }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 15px; font-weight: 400;
+            position: relative; padding: 4px 0;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: var(--navy); }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute; bottom: -2px; left: 0; right: 0;
+            height: 2px; background: var(--peach); border-radius: 1px;
+        }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .lang-toggle {
+            background: none; border: 1px solid var(--border); border-radius: 20px;
+            padding: 6px 16px; font-size: 13px; color: var(--text-secondary);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover { border-color: var(--peach); color: var(--peach); }
+
+        .mobile-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+        .mobile-menu-btn span { display: block; width: 22px; height: 2px; background: var(--navy); margin: 5px 0; border-radius: 1px; }
+
+        /* ===== Pages ===== */
+        .page { display: none; min-height: 100vh; padding-top: 72px; }
+        .page.active { display: block; }
+
+        /* ===== Home Page (Left-Right Layout) ===== */
+        .home-hero {
+            min-height: calc(100vh - 72px);
+            display: flex;
+            align-items: center;
+            padding: 80px 48px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .home-hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .home-greeting {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 20px;
+            color: var(--peach);
+            margin-bottom: 8px;
+        }
+
+        .home-subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+
+        .home-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--navy);
+            line-height: 1.4;
+            margin-bottom: 24px;
+        }
+
+        .home-title .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--peach);
+            border-radius: 50%;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        .home-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 32px;
+            max-width: 460px;
+        }
+
+        .home-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 36px;
+            max-width: 460px;
+            transition: all 0.3s ease;
+        }
+
+        .home-profile:hover {
+            box-shadow: 0 8px 30px var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .home-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, #fde8d8, #f5d0b8);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; overflow: hidden;
+        }
+
+        .home-avatar svg { width: 40px; height: 40px; }
+
+        .home-profile-info { text-align: left; }
+        .home-profile-info h3 { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+        .home-profile-info .role { font-size: 13px; color: var(--peach); margin-bottom: 4px; }
+        .home-profile-info .bio { font-size: 12px; color: var(--text-light); line-height: 1.6; }
+
+        .home-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+        /* Home Illustration */
+        .home-illustration { position: relative; }
+
+        .home-illustration-frame {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-illustration-frame::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(232, 149, 106, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .home-illustration-content { position: relative; z-index: 1; }
+
+        .home-float-circle { position: absolute; border-radius: 50%; opacity: 0.6; }
+        .home-float-circle-1 { width: 80px; height: 80px; background: rgba(232, 149, 106, 0.1); top: -20px; right: -20px; animation: float 4s ease-in-out infinite; }
+        .home-float-circle-2 { width: 40px; height: 40px; background: rgba(45, 48, 84, 0.06); bottom: 40px; left: -10px; animation: float 3s ease-in-out infinite 0.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; border-radius: 12px;
+            font-size: 15px; font-weight: 500;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.3s ease; border: none;
+        }
+
+        .btn-primary { background: var(--peach); color: white; box-shadow: 0 4px 16px rgba(232, 149, 106, 0.3); }
+        .btn-primary:hover { background: var(--peach-dark); box-shadow: 0 6px 24px rgba(232, 149, 106, 0.4); transform: translateY(-2px); }
+        .btn-secondary { background: transparent; color: var(--navy); border: 1.5px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--navy); background: var(--navy); color: white; }
+        .btn svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+        .btn-primary:hover svg { transform: translateX(3px); }
+
+        /* ===== About Page ===== */
+        .about-page { padding: 120px 48px 80px; max-width: 800px; margin: 0 auto; }
+        .about-page h1 { font-family: 'Noto Serif SC', serif; font-size: 36px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+        .about-page .subtitle { font-size: 16px; color: var(--text-secondary); margin-bottom: 40px; }
+        .about-page h2 { font-family: 'Noto Serif SC', serif; font-size: 24px; color: var(--navy); margin-top: 48px; margin-bottom: 20px; }
+        .about-page h3 { font-family: 'Noto Serif SC', serif; font-size: 20px; color: var(--navy); margin-top: 32px; margin-bottom: 16px; }
+        .about-page h4 { font-size: 18px; color: var(--navy); margin-top: 24px; margin-bottom: 12px; }
+        .about-page p { font-size: 16px; color: var(--text-secondary); line-height: 1.9; margin-bottom: 16px; }
+        .about-page blockquote { border-left: 3px solid var(--peach); padding-left: 20px; margin: 24px 0; font-style: italic; color: var(--text-secondary); }
+
+        .work-history { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+        .work-item { padding: 8px 16px; background: var(--bg); border-radius: 20px; font-size: 14px; color: var(--text-secondary); border: 1px solid var(--border); }
+
+        .hobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 32px 0; }
+        .hobby-card { background: var(--bg); border-radius: 16px; padding: 24px; border: 1px solid var(--border); transition: all 0.3s ease; }
+        .hobby-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px var(--shadow); }
+
+        .contact-info { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 16px; background: var(--bg); border-radius: 12px; }
+        .contact-info a { color: var(--peach); text-decoration: none; }
+        .contact-info a:hover { text-decoration: underline; }
+
+        /* ===== Cases Page ===== */
+        .cases-page { padding: 120px 48px 80px; max-width: 1100px; margin: 0 auto; }
+        .cases-page h1 { font-family: 'Noto Serif SC', serif; font-size: 36px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+        .cases-page .subtitle { font-size: 16px; color: var(--text-secondary); margin-bottom: 40px; }
+
+        .filter-tabs { display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+        .filter-tab { padding: 8px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 14px; color: var(--text-secondary); cursor: pointer; transition: all 0.3s ease; }
+        .filter-tab:hover, .filter-tab.active { background: var(--peach); color: white; border-color: var(--peach); }
+
+        .cases-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+
+        .case-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-item:hover { transform: translateY(-6px); box-shadow: 0 16px 48px var(--shadow); border-color: transparent; }
+
+        .case-thumb {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .case-thumb svg { width: 100%; height: 100%; }
+
+        .case-body { padding: 20px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+
+        .case-meta { display: flex; gap: 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-light); align-items: center; }
+        .case-tag { padding: 2px 10px; background: rgba(232, 149, 106, 0.1); border-radius: 10px; color: var(--peach); font-size: 12px; }
+
+        .case-body h3 { font-family: 'Noto Serif SC', serif; font-size: 16px; color: var(--navy); margin-bottom: 10px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .case-body p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* ===== Article Detail ===== */
+        .article-detail { display: none; padding: 120px 48px 80px; max-width: 760px; margin: 0 auto; }
+        .article-detail.active { display: block; }
+
+        .article-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 14px; color: var(--text-light); cursor: pointer;
+            margin-bottom: 32px; transition: color 0.3s ease;
+            background: none; border: none;
+        }
+        .article-back:hover { color: var(--peach); }
+        .article-back svg { width: 16px; height: 16px; }
+
+        .article-detail .article-meta { display: flex; gap: 12px; margin-bottom: 16px; font-size: 14px; color: var(--text-light); align-items: center; }
+        .article-detail h1 { font-family: 'Noto Serif SC', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1.5; margin-bottom: 32px; }
+        .article-detail .article-content { font-size: 16px; color: var(--text-secondary); line-height: 2; }
+        .article-detail .article-content p { margin-bottom: 20px; }
+        .article-detail .article-content h2 { font-family: 'Noto Serif SC', serif; font-size: 22px; color: var(--navy); margin: 40px 0 16px; }
+        .article-detail .article-content h3 { font-size: 18px; color: var(--navy); margin: 32px 0 12px; }
+        .article-detail .article-content blockquote { border-left: 3px solid var(--peach); padding-left: 20px; margin: 24px 0; font-style: italic; color: var(--text-secondary); }
+        .article-detail .article-content ul { padding-left: 24px; margin-bottom: 20px; }
+        .article-detail .article-content li { margin-bottom: 8px; }
+
+        /* ===== Tools Page ===== */
+        .tools-page { padding: 120px 48px 80px; max-width: 1100px; margin: 0 auto; }
+        .tools-page h1 { font-family: 'Noto Serif SC', serif; font-size: 36px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+        .tools-page .subtitle { font-size: 16px; color: var(--text-secondary); margin-bottom: 40px; }
+
+        .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+        .tool-card {
+            background: var(--bg-card); border-radius: 16px; padding: 32px;
+            border: 1px solid var(--border); transition: all 0.3s ease; cursor: pointer;
+        }
+        .tool-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px var(--shadow); border-color: transparent; }
+
+        .tool-icon {
+            width: 56px; height: 56px; border-radius: 12px;
+            background: rgba(232, 149, 106, 0.1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin-bottom: 20px;
+        }
+
+        .tool-card h3 { font-family: 'Noto Serif SC', serif; font-size: 20px; color: var(--navy); margin-bottom: 10px; }
+        .tool-card .tool-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px; }
+        .tool-card .tool-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--peach); font-weight: 500; }
+        .tool-card .tool-link svg { width: 14px; height: 14px; transition: transform 0.3s ease; }
+        .tool-card:hover .tool-link svg { transform: translateX(4px); }
+
+        /* ===== Tool Detail ===== */
+        .tool-detail { display: none; padding: 120px 48px 80px; max-width: 800px; margin: 0 auto; }
+        .tool-detail.active { display: block; }
+
+        .tool-detail h1 { font-family: 'Noto Serif SC', serif; font-size: 32px; color: var(--navy); margin-bottom: 12px; }
+        .tool-detail .tool-detail-desc { font-size: 16px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 40px; }
+
+        .tool-list { display: flex; flex-direction: column; gap: 16px; }
+
+        .tool-list-item {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px 24px;
+            transition: all 0.3s ease;
+        }
+        .tool-list-item:hover { box-shadow: 0 6px 24px var(--shadow); transform: translateY(-2px); }
+
+        .tool-list-item h4 { font-size: 16px; color: var(--navy); margin-bottom: 6px; }
+        .tool-list-item p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+        .tool-list-item .tool-list-tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .tool-list-item .tool-list-tag { padding: 2px 10px; background: var(--bg); border-radius: 10px; font-size: 12px; color: var(--text-light); }
+
+        /* ===== Footer ===== */
+        .footer { text-align: center; padding: 48px; border-top: 1px solid var(--border); margin-top: 80px; }
+        .footer p { font-size: 14px; color: var(--text-light); }
+        .footer-heart { color: var(--peach); }
+
+        /* ===== Animations ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 968px) {
+            .navbar { padding: 0 24px; }
+            .nav-links {
+                display: none; position: absolute; top: 72px; left: 0; right: 0;
+                background: rgba(250, 248, 245, 0.98); backdrop-filter: blur(12px);
+                flex-direction: column; padding: 24px; gap: 20px;
+                border-bottom: 1px solid var(--border);
+            }
+            .nav-links.open { display: flex; }
+            .mobile-menu-btn { display: block; }
+
+            .home-hero { padding: 60px 24px; }
+            .home-title { font-size: 32px; }
+
+            .about-page, .cases-page, .tools-page, .article-detail, .tool-detail { padding: 100px 24px 60px; }
+
+            .case-item { grid-template-columns: 1fr; }
+            .case-thumb { min-height: 160px; }
+
+            .tools-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .splash-title { font-size: 36px; letter-spacing: 4px; }
+            .home-title { font-size: 26px; }
+            .home-actions { flex-direction: column; align-items: center; }
+            .btn { justify-content: center; width: 100%; max-width: 280px; }
+            .home-profile { flex-direction: column; text-align: center; }
+            .home-profile-info { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash" id="splash" onclick="enterSite()">
+        <h1 class="splash-title">天天向上</h1>
+        <p class="splash-subtitle">与 AI 协作的记录</p>
+        <p class="splash-enter">点击进入 →</p>
+        <div class="splash-dot"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a class="nav-logo" onclick="showPage('home')">
+            <div class="nav-logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <span class="nav-logo-text">天天向上</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a onclick="showPage('home')" class="active" data-page="home">首页</a></li>
+            <li><a onclick="showPage('about')" data-page="about">关于我</a></li>
+            <li><a onclick="showPage('cases')" data-page="cases">AI实践案例</a></li>
+            <li><a onclick="showPage('tools')" data-page="tools">AI杂货铺</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="lang-toggle">EN / 中文</button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page active" id="page-home">
+        <section class="home-hero">
+            <div class="home-hero-content">
+                <div class="home-text">
+                    <p class="home-greeting">嗨~朋友们，我是天天向上</p>
+                    <p class="home-subtitle">AI探索者 · 终身学习者</p>
+                    <h1 class="home-title">与 AI 共生<br>与自我对话<span class="dot"></span></h1>
+                    <p class="home-desc">记录与 AI 协作的思考，为生活和工作加点爱和AI。温暖分享，共同成长。在这里，你会看到我的实践、思考和灵感碎片。</p>
+
+                    <div class="home-profile">
+                        <div class="home-avatar">
+                            <svg viewBox="0 0 40 40" fill="none">
+                                <circle cx="20" cy="15" r="8" fill="#2d3054"/>
+                                <ellipse cx="20" cy="35" rx="14" ry="10" fill="#2d3054"/>
+                                <circle cx="17" cy="14" r="1.5" fill="white"/>
+                                <circle cx="23" cy="14" r="1.5" fill="white"/>
+                                <path d="M17 18 Q20 21 23 18" stroke="white" stroke-width="1" fill="none" stroke-linecap="round"/>
+                                <rect x="13" y="10" width="14" height="2" rx="1" fill="#e8956a" opacity="0.8"/>
+                            </svg>
+                        </div>
+                        <div class="home-profile-info">
+                            <h3>天天向上</h3>
+                            <p class="role">与AI协作的记录者</p>
+                            <p class="bio">每一天都是新的开始，与AI一起向上生长。</p>
+                        </div>
+                    </div>
+
+                    <div class="home-actions">
+                        <a class="btn btn-primary" onclick="showPage('cases')">
+                            开始阅读
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                        <a class="btn btn-secondary" onclick="showPage('about')">了解作者</a>
+                    </div>
+                </div>
+
+                <div class="home-illustration">
+                    <div class="home-illustration-frame">
+                        <div class="home-float-circle home-float-circle-1"></div>
+                        <div class="home-float-circle home-float-circle-2"></div>
+                        <div class="home-illustration-content">
+                            <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="60" y="200" width="280" height="4" rx="2" fill="#2d3054"/>
+                                <rect x="80" y="204" width="4" height="60" rx="2" fill="#2d3054" opacity="0.6"/>
+                                <rect x="316" y="204" width="4" height="60" rx="2" fill="#2d3054" opacity="0.6"/>
+                                <rect x="70" y="176" width="40" height="8" rx="2" fill="#e8956a" opacity="0.7"/>
+                                <rect x="74" y="168" width="36" height="8" rx="2" fill="#2d3054" opacity="0.5"/>
+                                <rect x="72" y="160" width="38" height="8" rx="2" fill="#e8956a" opacity="0.5"/>
+                                <rect x="160" y="170" width="60" height="30" rx="3" fill="#2d3054" opacity="0.8"/>
+                                <rect x="163" y="173" width="54" height="22" rx="2" fill="#faf8f5"/>
+                                <rect x="148" y="200" width="84" height="3" rx="1.5" fill="#2d3054" opacity="0.6"/>
+                                <rect x="168" y="178" width="30" height="2" rx="1" fill="#e8956a" opacity="0.6"/>
+                                <rect x="168" y="183" width="40" height="2" rx="1" fill="#2d3054" opacity="0.2"/>
+                                <rect x="168" y="188" width="25" height="2" rx="1" fill="#2d3054" opacity="0.2"/>
+                                <circle cx="190" cy="135" r="16" fill="#f5d0b8"/>
+                                <path d="M174 130 Q175 115 190 112 Q205 115 206 130" fill="#2d3054"/>
+                                <circle cx="184" cy="135" r="5" stroke="#2d3054" stroke-width="1.5" fill="none"/>
+                                <circle cx="196" cy="135" r="5" stroke="#2d3054" stroke-width="1.5" fill="none"/>
+                                <line x1="189" y1="135" x2="191" y2="135" stroke="#2d3054" stroke-width="1.5"/>
+                                <path d="M178 151 Q190 155 202 151 L206 190 Q190 195 174 190 Z" fill="#e8956a" opacity="0.8"/>
+                                <path d="M174 160 Q160 175 168 195" stroke="#f5d0b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <path d="M206 160 Q220 175 212 195" stroke="#f5d0b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <circle cx="300" cy="110" r="18" fill="#f5d0b8"/>
+                                <path d="M282 105 Q285 85 300 82 Q315 85 318 105 L316 115 Q300 108 284 115 Z" fill="#2d3054"/>
+                                <circle cx="294" cy="110" r="2" fill="#2d3054"/>
+                                <circle cx="306" cy="110" r="2" fill="#2d3054"/>
+                                <path d="M294 117 Q300 122 306 117" stroke="#2d3054" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                                <path d="M286 128 Q300 132 314 128 L318 200 Q300 205 282 200 Z" fill="#e8956a"/>
+                                <path d="M282 140 Q265 155 270 170" stroke="#f5d0b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <path d="M318 140 Q330 150 325 165" stroke="#f5d0b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <line x1="292" y1="200" x2="288" y2="250" stroke="#2d3054" stroke-width="5" stroke-linecap="round"/>
+                                <line x1="308" y1="200" x2="312" y2="250" stroke="#2d3054" stroke-width="5" stroke-linecap="round"/>
+                                <g transform="translate(320, 50)">
+                                    <circle cx="0" cy="0" r="14" fill="#e8956a" opacity="0.15"/>
+                                    <circle cx="0" cy="0" r="8" fill="#e8956a" opacity="0.3"/>
+                                    <path d="M-3 8 L3 8 M-2 11 L2 11" stroke="#e8956a" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M0 -8 L0 -12 M6 -6 L9 -9 M-6 -6 L-9 -9" stroke="#e8956a" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+                                </g>
+                                <g transform="translate(100, 60)">
+                                    <circle cx="0" cy="0" r="12" fill="#2d3054" opacity="0.08"/>
+                                    <circle cx="0" cy="0" r="6" fill="#2d3054" opacity="0.15"/>
+                                    <path d="M0 -6 L0 -9 M4 -4 L6 -6 M-4 -4 L-6 -6" stroke="#2d3054" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+                                </g>
+                                <path d="M240 80 Q260 50 280 70" stroke="#e8956a" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="4 4" opacity="0.5"/>
+                                <path d="M276 65 L280 70 L274 72" stroke="#e8956a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>
+                                <g transform="translate(140, 50)" opacity="0.4">
+                                    <line x1="0" y1="-5" x2="0" y2="5" stroke="#e8956a" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="-5" y1="0" x2="5" y2="0" stroke="#e8956a" stroke-width="1.5" stroke-linecap="round"/>
+                                </g>
+                                <g transform="translate(350, 100)" opacity="0.3">
+                                    <line x1="0" y1="-4" x2="0" y2="4" stroke="#2d3054" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="-4" y1="0" x2="4" y2="0" stroke="#2d3054" stroke-width="1.5" stroke-linecap="round"/>
+                                </g>
+                                <rect x="250" y="186" width="16" height="14" rx="3" fill="#2d3054" opacity="0.3"/>
+                                <path d="M266 190 Q272 192 266 198" stroke="#2d3054" stroke-width="1.5" fill="none" opacity="0.3"/>
+                                <path d="M255 182 Q257 178 255 174" stroke="#2d3054" stroke-width="1" fill="none" opacity="0.2" stroke-linecap="round"/>
+                                <path d="M260 183 Q262 179 260 175" stroke="#2d3054" stroke-width="1" fill="none" opacity="0.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== ABOUT PAGE ===== -->
+    <div class="page" id="page-about">
+        <div class="about-page">
+            <h1>关于我</h1>
+            <p class="subtitle">与 AI 协作的记录者</p>
+
+            <h2>👋你好，我是天天向上</h2>
+            <p>欢迎关注我的空间。一个关于与 AI 协作的记录空间，分享使用 AI 的思考，在生活中与 AI 对话的感悟，以及在创作中与 AI 共舞的点点滴滴。</p>
+            <p>每一天都是新的开始，象征每一次与 AI 协作的过程：既是挑战，也是新的可能。</p>
+
+            <blockquote>"与 AI 的协作，不仅是工具的使用，更是重新认识自己的过程。"</blockquote>
+
+            <h3>职业背景</h3>
+            <p>擅长从业务流程、数据及分析体系设计端到端的解决方案，涵盖业务流程绩效改进、客户健康模型构建，赋能业务效率提升，为目标服务。</p>
+            <p>与 AI 协作超 500 小时，将 AI 技术落地应用到解决实际业务问题。聚焦 to B / 电商领域，持续探索数据驱动决策，致力于提炼可落地的方法论。</p>
+
+            <h3>工作历程</h3>
+            <div class="work-history">
+                <span class="work-item">班牛 · 业务运营</span>
+                <span class="work-item">1688 · 数据运营</span>
+                <span class="work-item">天下网商 · 客户执行</span>
+            </div>
+
+            <h3>业余时光</h3>
+            <p><strong>思考即生长，静下心来思考时，想法就像树木一样从脑海中自然生长、枝繁叶茂</strong></p>
+
+            <div class="hobby-grid">
+                <div class="hobby-card">
+                    <h4>📚 无聊就读书吧</h4>
+                    <p>看书是我排解无聊感的方式。读书是为了遇到能与自己长期共处的生命之书。</p>
+                </div>
+                <div class="hobby-card">
+                    <h4>✍️ 写点文章</h4>
+                    <p>表达似乎是 INFJ 疏解情绪、重建秩序的出口。写点文章留下生命痕迹。</p>
+                </div>
+                <div class="hobby-card">
+                    <h4>🤖 与AI协作 ing</h4>
+                    <p>赶上AI好时候了。AI擅长解决各种问题，而我擅长面对无解的生活。</p>
+                </div>
+            </div>
+
+            <p>如果你也感兴趣 AI 如何改变我们的工作和生活，欢迎来到这里，一起探索和成长。</p>
+
+            <h3>联系方式</h3>
+            <div class="contact-info"><span>📧</span><a href="mailto:tiantian@example.com">tiantian@example.com</a></div>
+            <div class="contact-info"><span>💬</span><span>公众号：天天向上</span></div>
+        </div>
+    </div>
+
+    <!-- ===== CASES PAGE ===== -->
+    <div class="page" id="page-cases">
+        <div class="cases-page">
+            <h1>AI实践案例集</h1>
+            <p class="subtitle">记录与 AI 协作的每一个思考瞬间</p>
+
+            <div class="filter-tabs">
+                <span class="filter-tab active" onclick="filterCases('all', this)">全部</span>
+                <span class="filter-tab" onclick="filterCases('data', this)">数据分析</span>
+                <span class="filter-tab" onclick="filterCases('content', this)">内容沉淀</span>
+                <span class="filter-tab" onclick="filterCases('ppt', this)">AI做PPT</span>
+            </div>
+
+            <div class="cases-list" id="casesList">
+                <div class="case-item" data-category="data" onclick="showArticle(0)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="50" y="80" width="120" height="80" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="60" y="90" width="40" height="30" fill="#e8956a" opacity="0.3"/>
+                            <rect x="110" y="100" width="50" height="20" fill="#2d3054" opacity="0.2"/>
+                            <line x1="60" y1="140" x2="160" y2="140" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <circle cx="280" cy="120" r="50" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <path d="M280 70 L280 120 L320 120" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <circle cx="280" cy="120" r="8" fill="#e8956a" opacity="0.4"/>
+                            <g transform="translate(180, 200)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#2d3054"/>
+                                <line x1="-8" y1="16" x2="-8" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="-4" y1="16" x2="-4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="0" y1="16" x2="0" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="4" y1="16" x2="4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                            </g>
+                            <path d="M220 180 Q240 160 260 170" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-03-22</span><span class="case-tag">数据分析</span></div>
+                        <h3>想用数据分析出洞察，而不是图表，请让 AI first</h3>
+                        <p>数据分析不是某一岗位，因为每个岗位都要数据分析。AI 时代，数据分析的价值不在于取数，做报表，而在于清晰地定义问题和指标。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="content" onclick="showArticle(1)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="80" y="60" width="100" height="140" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <line x1="90" y1="80" x2="170" y2="80" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="90" y1="95" x2="160" y2="95" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="90" y1="110" x2="170" y2="110" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="90" y1="125" x2="150" y2="125" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="90" y1="140" x2="165" y2="140" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <circle cx="280" cy="100" r="40" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <path d="M260 100 L280 100 L280 80" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <g transform="translate(200, 200)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#e8956a" opacity="0.8"/>
+                                <circle cx="-3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <circle cx="3" cy="-2" r="1.5" fill="#2d3054"/>
+                            </g>
+                            <path d="M220 180 Q240 170 250 180" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                            <circle cx="320" cy="180" r="6" fill="#e8956a" opacity="0.2"/>
+                            <circle cx="340" cy="200" r="4" fill="#2d3054" opacity="0.1"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-02-28</span><span class="case-tag">内容沉淀</span></div>
+                        <h3>长课程看不下去？AI为你备课、答疑解惑并激活你的第一大脑</h3>
+                        <p>真想学的时候又掉进另一个坑，80% 时间花在整理笔记、画思维导图，做知识卡片上，沉浸在'学废了'的幻觉中。让 AI 接管整理的苦活，我来负责追问和内化。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="ppt" onclick="showArticle(2)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="60" y="70" width="160" height="120" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="70" y="80" width="140" height="80" fill="#faf8f5"/>
+                            <rect x="80" y="90" width="60" height="8" rx="2" fill="#e8956a" opacity="0.6"/>
+                            <rect x="80" y="105" width="100" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="80" y="115" width="80" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="80" y="125" width="90" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="80" y="135" width="70" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <g transform="translate(280, 140)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#2d3054"/>
+                                <line x1="-8" y1="16" x2="-8" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="-4" y1="16" x2="-4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="0" y1="16" x2="0" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="4" y1="16" x2="4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <path d="M10 20 L20 15 L20 25 Z" fill="#e8956a" opacity="0.6"/>
+                            </g>
+                            <path d="M240 120 Q260 110 270 120" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-02-24</span><span class="case-tag">AI做PPT</span></div>
+                        <h3>年终述职PPT做了3版还是不满意，直到我换了个AI做PPT的思路</h3>
+                        <p>头秃了。因为述职汇报 PPT。既要又要还要，既要思考过去，又要差距分析，还要规划之后的工作。人赚不到认知之外的钱，也难以做出认知之外的 PPT。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="data" onclick="showArticle(3)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="60" y="80" width="140" height="100" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="70" y="90" width="120" height="60" fill="#2d3054" opacity="0.05"/>
+                            <text x="80" y="110" font-family="monospace" font-size="10" fill="#2d3054" opacity="0.6">SELECT</text>
+                            <text x="80" y="125" font-family="monospace" font-size="10" fill="#e8956a" opacity="0.8">FROM data</text>
+                            <text x="80" y="140" font-family="monospace" font-size="10" fill="#2d3054" opacity="0.6">WHERE...</text>
+                            <g transform="translate(280, 130)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#e8956a" opacity="0.8"/>
+                                <circle cx="-3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <circle cx="3" cy="-2" r="1.5" fill="#2d3054"/>
+                            </g>
+                            <path d="M220 130 Q240 120 260 130" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                            <circle cx="320" cy="80" r="8" fill="#e8956a" opacity="0.2"/>
+                            <circle cx="340" cy="100" r="5" fill="#2d3054" opacity="0.1"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-03-12</span><span class="case-tag">数据分析</span></div>
+                        <h3>写SQL像写作文？业务同学的取数困局，我用 Claude Code 造了一个懂业务的SQL查询SKILL</h3>
+                        <p>临时的分析需求，最头疼的不是分析，是取数。系统固定的报表字段不全，申请新增要等排期。直到我造了一个懂业务的SQL查询助手。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="data" onclick="showArticle(4)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="60" y="70" width="80" height="100" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="70" y="80" width="60" height="10" fill="#e8956a" opacity="0.3"/>
+                            <rect x="70" y="95" width="60" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="70" y="105" width="50" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="70" y="115" width="60" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="70" y="125" width="40" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <path d="M160 120 L200 120" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <path d="M195 115 L200 120 L195 125" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <rect x="220" y="70" width="80" height="100" rx="4" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <rect x="230" y="80" width="60" height="10" fill="#e8956a" opacity="0.5"/>
+                            <rect x="230" y="95" width="60" height="4" rx="1" fill="#e8956a" opacity="0.3"/>
+                            <rect x="230" y="105" width="50" height="4" rx="1" fill="#e8956a" opacity="0.3"/>
+                            <rect x="230" y="115" width="60" height="4" rx="1" fill="#e8956a" opacity="0.3"/>
+                            <g transform="translate(200, 220)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#2d3054"/>
+                                <line x1="-8" y1="16" x2="-8" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="-4" y1="16" x2="-4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="0" y1="16" x2="0" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="4" y1="16" x2="4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-03-06</span><span class="case-tag">数据分析</span></div>
+                        <h3>每次数据分析都从0开始？我用Claude Code把3年数分经验封装成了一个SKILL</h3>
+                        <p>每到月末，打工人头疼的数据复盘就来了。打开Excel，洗数据、画图表、写结论，三小时过去，交了一份差不多的报告。我就在想：AI 能不能直接继承我的分析经验？</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="content" onclick="showArticle(5)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <circle cx="120" cy="120" r="40" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <circle cx="120" cy="120" r="15" fill="#e8956a" opacity="0.3"/>
+                            <path d="M120 80 L120 120 L145 120" stroke="#e8956a" stroke-width="2" fill="none"/>
+                            <rect x="200" y="80" width="120" height="80" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <line x1="210" y1="100" x2="310" y2="100" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="210" y1="115" x2="300" y2="115" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="210" y1="130" x2="290" y2="130" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <line x1="210" y1="145" x2="305" y2="145" stroke="#2d3054" stroke-width="1.5" opacity="0.3"/>
+                            <g transform="translate(200, 220)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#e8956a" opacity="0.8"/>
+                                <circle cx="-3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <circle cx="3" cy="-2" r="1.5" fill="#2d3054"/>
+                            </g>
+                            <path d="M160 120 Q180 110 190 120" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-02-16</span><span class="case-tag">内容沉淀</span></div>
+                        <h3>用NotebookLM和YouMind，我把播客变成了'有人味'的健康行动指南</h3>
+                        <p>拿到体检报告，我盯着那些箭头和数值发了很久的呆。医生说注意饮食和运动，具体怎么做？我决定围绕健康主题，生成一份个性化的健康行动手册。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="content" onclick="showArticle(6)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <circle cx="200" cy="120" r="50" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <circle cx="200" cy="120" r="20" fill="#e8956a" opacity="0.3"/>
+                            <path d="M180 120 Q200 100 220 120" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <path d="M180 120 Q200 140 220 120" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <g transform="translate(200, 200)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#2d3054"/>
+                                <line x1="-8" y1="16" x2="-8" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="-4" y1="16" x2="-4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="0" y1="16" x2="0" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="4" y1="16" x2="4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <circle cx="-15" cy="-5" r="8" stroke="#e8956a" stroke-width="1.5" fill="none"/>
+                                <circle cx="15" cy="-5" r="8" stroke="#e8956a" stroke-width="1.5" fill="none"/>
+                            </g>
+                            <circle cx="100" cy="80" r="6" fill="#e8956a" opacity="0.2"/>
+                            <circle cx="300" cy="90" r="4" fill="#2d3054" opacity="0.1"/>
+                            <circle cx="320" cy="180" r="5" fill="#e8956a" opacity="0.15"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-02-03</span><span class="case-tag">内容沉淀</span></div>
+                        <h3>听了 960 小时播客，忘了 99%，留下的1% 是什么....</h3>
+                        <p>近三年听了960小时播客，相当于120个工作日。但如果问我记住了什么，可能不到1%。如果听播客的目的不是听完，而是行动，那该怎么办？</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="content" onclick="showArticle(7)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="80" y="70" width="120" height="90" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="90" y="80" width="100" height="50" fill="#faf8f5"/>
+                            <circle cx="140" cy="105" r="15" fill="#e8956a" opacity="0.3"/>
+                            <path d="M135 105 L140 105 L140 100" stroke="#e8956a" stroke-width="1.5" fill="none"/>
+                            <rect x="90" y="140" width="100" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="90" y="150" width="80" height="4" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <g transform="translate(280, 130)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#e8956a" opacity="0.8"/>
+                                <circle cx="-3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <circle cx="3" cy="-2" r="1.5" fill="#2d3054"/>
+                            </g>
+                            <path d="M220 130 Q240 120 260 130" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                            <circle cx="320" cy="80" r="8" fill="#e8956a" opacity="0.2"/>
+                            <circle cx="340" cy="100" r="5" fill="#2d3054" opacity="0.1"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-01-24</span><span class="case-tag">内容沉淀</span></div>
+                        <h3>让长播客成为对话的伙伴，用 NotebookLM 深度学习与思考</h3>
+                        <p>YouTube上有非常多优质播客节目，但听完除了获得几个听起来很厉害的概念，脑袋还是空空如也。怎么把信息连接起来？</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="ppt" onclick="showArticle(8)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect x="60" y="70" width="140" height="100" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="70" y="80" width="120" height="60" fill="#faf8f5"/>
+                            <rect x="80" y="90" width="40" height="6" rx="2" fill="#e8956a" opacity="0.6"/>
+                            <rect x="80" y="102" width="80" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="80" y="110" width="60" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="80" y="118" width="70" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <circle cx="160" cy="120" r="10" fill="#e8956a" opacity="0.3"/>
+                            <g transform="translate(280, 130)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#2d3054"/>
+                                <line x1="-8" y1="16" x2="-8" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="-4" y1="16" x2="-4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="0" y1="16" x2="0" y2="32" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="4" y1="16" x2="4" y2="32" stroke="#ffffff" stroke-width="1"/>
+                            </g>
+                            <path d="M220 130 Q240 120 260 130" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                            <rect x="240" y="80" width="60" height="40" rx="2" stroke="#e8956a" stroke-width="1.5" fill="none" opacity="0.4"/>
+                            <rect x="250" y="90" width="40" height="4" rx="1" fill="#e8956a" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2026-01-08</span><span class="case-tag">AI做PPT</span></div>
+                        <h3>正式 PPT 不敢用 AI ？有品牌感、专业度、能二创可以这样做</h3>
+                        <p>AI直接生成的PPT，有时候很热闹但没什么用。分享一个真实案例：如何让AI当辅助，生成带品牌视觉、正式场合能用的PPT。</p>
+                    </div>
+                </div>
+
+                <div class="case-item" data-category="ppt" onclick="showArticle(9)">
+                    <div class="case-thumb">
+                        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="400" height="300" fill="#fffef5"/>
+                            <rect x="100" y="80" width="100" height="70" rx="4" stroke="#2d3054" stroke-width="2" fill="none"/>
+                            <rect x="110" y="90" width="80" height="40" fill="#faf8f5"/>
+                            <rect x="115" y="95" width="30" height="5" rx="1" fill="#e8956a" opacity="0.6"/>
+                            <rect x="115" y="105" width="60" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="115" y="112" width="50" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <rect x="115" y="119" width="55" height="3" rx="1" fill="#2d3054" opacity="0.2"/>
+                            <g transform="translate(260, 130)">
+                                <circle cx="0" cy="0" r="12" fill="#f5d0b8"/>
+                                <path d="M-8 -5 Q-7 -15 0 -17 Q7 -15 8 -5" fill="#2d3054"/>
+                                <rect x="-10" y="12" width="20" height="25" rx="2" fill="#e8956a" opacity="0.8"/>
+                                <circle cx="-3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <circle cx="3" cy="-2" r="1.5" fill="#2d3054"/>
+                                <path d="M5 20 L10 18 L10 22 Z" fill="#2d3054" opacity="0.6"/>
+                            </g>
+                            <path d="M220 130 Q240 120 250 130" stroke="#e8956a" stroke-width="1.5" fill="none" stroke-dasharray="3 3" opacity="0.5"/>
+                            <circle cx="320" cy="90" r="10" fill="#e8956a" opacity="0.15"/>
+                            <circle cx="80" cy="200" r="6" fill="#2d3054" opacity="0.1"/>
+                            <path d="M300 180 L310 175 L310 185 Z" fill="#e8956a" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="case-body">
+                        <div class="case-meta"><span>2025-12-15</span><span class="case-tag">AI做PPT</span></div>
+                        <h3>AI 做 PPT：终于可以从从容容、游刃有余....</h3>
+                        <p>马上开周会了，老板突然Q你做AI提效分享，还有一小时怎么办？分享一个方法，帮你1小时内完成PPT。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ARTICLE DETAIL ===== -->
+    <div class="article-detail" id="articleDetail">
+        <button class="article-back" onclick="backToCases()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            返回案例列表
+        </button>
+        <div id="articleContent"></div>
+    </div>
+
+    <!-- ===== TOOLS PAGE ===== -->
+    <div class="page" id="page-tools">
+        <div class="tools-page">
+            <h1>AI杂货铺</h1>
+            <p class="subtitle">天天向上的 AI 学习资源合集 · 持续更新ing</p>
+
+            <div class="tools-grid">
+                <div class="tool-card" onclick="showToolDetail('news')">
+                    <div class="tool-icon">📰</div>
+                    <h3>AI资讯</h3>
+                    <p class="tool-desc">获取AI信息的渠道，把自己浸泡在 AI 资讯中...</p>
+                    <span class="tool-link">查看合集 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </div>
+                <div class="tool-card" onclick="showToolDetail('products')">
+                    <div class="tool-icon">🛠️</div>
+                    <h3>AI 产品/工具</h3>
+                    <p class="tool-desc">日常使用并推荐的 AI 工具和工作流...</p>
+                    <span class="tool-link">查看合集 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </div>
+                <div class="tool-card" onclick="showToolDetail('prompts')">
+                    <div class="tool-icon">💡</div>
+                    <h3>Prompt 库</h3>
+                    <p class="tool-desc">沉淀自己的 Prompt 和使用技巧...</p>
+                    <span class="tool-link">查看合集 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </div>
+                <div class="tool-card" onclick="showToolDetail('skills')">
+                    <div class="tool-icon">⚙️</div>
+                    <h3>Skills</h3>
+                    <p class="tool-desc">封装好的 AI 工作流 SKILL，持续沉淀中...</p>
+                    <span class="tool-link">查看合集 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOOL DETAIL ===== -->
+    <div class="tool-detail" id="toolDetail">
+        <button class="article-back" onclick="backToTools()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            返回杂货铺
+        </button>
+        <div id="toolDetailContent"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 天天向上 · 与 AI 协作的记录 <span class="footer-heart">♥</span></p>
+    </footer>
+
+    <script>
+        // ===== Article Data =====
+        const articles = [
+            {
+                title: '想用数据分析出洞察，而不是图表，请让 AI first',
+                date: '2026-03-22',
+                tag: '数据分析',
+                content: `
+                    <p>数据分析不是某一岗位，因为每个岗位都要数据分析。AI 时代，数据分析的价值不在于取数，做报表，而在于清晰地定义问题和指标。</p>
+                    <h2>为什么数据分析需要 AI First？</h2>
+                    <p>过去我们做数据分析，流程是：需求 → 取数 → 清洗 → 分析 → 可视化 → 结论。这个流程中，80%的时间花在了"取数和清洗"上，真正思考问题和产出洞察的时间不到20%。</p>
+                    <p>AI First 的意思是：让 AI 先理解你的业务问题，帮你定义分析框架，然后再去做数据操作。</p>
+                    <h2>我的实践方法</h2>
+                    <ul>
+                        <li>第一步：用 AI 梳理业务问题，明确分析目标</li>
+                        <li>第二步：让 AI 帮你设计分析框架和指标体系</li>
+                        <li>第三步：用 AI 辅助写 SQL / Python 取数代码</li>
+                        <li>第四步：让 AI 帮你解读数据，产出洞察</li>
+                    </ul>
+                    <blockquote>关键不是让 AI 替代你分析，而是让 AI 帮你把思考前置，避免陷入"做图表"的陷阱。</blockquote>
+                    <h2>实际效果</h2>
+                    <p>使用这套方法后，我的数据分析效率提升了3倍，更重要的是，产出的洞察质量明显提高了。因为我把更多时间花在了"想清楚问题"上，而不是"做漂亮的图表"上。</p>
+                `
+            },
+            {
+                title: '长课程看不下去？AI为你备课、答疑解惑并激活你的第一大脑',
+                date: '2026-02-28',
+                tag: '内容沉淀',
+                content: `
+                    <p>真想学的时候又掉进另一个坑，80% 时间花在整理笔记、画思维导图，做知识卡片上，沉浸在"学废了"的幻觉中。让 AI 接管整理的苦活，我来负责追问和内化。</p>
+                    <h2>学习的新困境</h2>
+                    <p>现在学习资源太丰富了，得到、混沌、各种播客……但听完之后呢？笔记记了一大堆，思维导图画得很漂亮，但真正内化为自己的东西有多少？</p>
+                    <h2>AI 备课法</h2>
+                    <p>我的方法是：在开始学习之前，先让 AI 帮我"备课"。</p>
+                    <ul>
+                        <li>告诉 AI 我要学什么主题</li>
+                        <li>让 AI 列出这个主题的核心概念和关键问题</li>
+                        <li>带着这些问题去学习，而不是被动接收</li>
+                        <li>学完后让 AI 帮我答疑，追问深层逻辑</li>
+                    </ul>
+                    <blockquote>学习的本质不是"输入"，而是"追问"。AI 是最好的追问伙伴。</blockquote>
+                    <h2>效果</h2>
+                    <p>用这个方法，我学完一门课的时间缩短了50%，但理解和记忆的深度反而提升了。因为我不再是被动地"听完"，而是主动地"追问"。</p>
+                `
+            },
+            {
+                title: '年终述职PPT做了3版还是不满意，直到我换了个AI做PPT的思路',
+                date: '2026-02-24',
+                tag: 'AI做PPT',
+                content: `
+                    <p>头秃了。因为述职汇报 PPT。既要又要还要，既要思考过去，又要差距分析，还要规划之后的工作。人赚不到认知之外的钱，也难以做出认知之外的 PPT。</p>
+                    <h2>传统做PPT的痛点</h2>
+                    <p>以前做述职PPT，流程是：打开PPT → 想大纲 → 找模板 → 填内容 → 调格式 → 反复修改。每一步都很痛苦，尤其是"想大纲"和"调格式"。</p>
+                    <h2>AI 做 PPT 的新思路</h2>
+                    <p>关键不是让 AI 直接生成 PPT，而是让 AI 帮你"想清楚"。</p>
+                    <ul>
+                        <li>Step 1：把这一年的工作记录、数据、项目文档喂给 AI</li>
+                        <li>Step 2：让 AI 帮你梳理出核心成果和亮点</li>
+                        <li>Step 3：让 AI 帮你设计 PPT 结构和叙事逻辑</li>
+                        <li>Step 4：最后再用 AI 生成 PPT 初稿，人工微调</li>
+                    </ul>
+                    <blockquote>PPT 的本质不是"排版"，而是"叙事"。AI 最擅长的是帮你理清叙事逻辑。</blockquote>
+                    <h2>最终效果</h2>
+                    <p>用这个方法，我做了3版PPT，每一版都比上一版更好。最终版得到了领导的高度认可。关键是我在做的过程中，对自己这一年的工作有了更清晰的认知。</p>
+                `
+            },
+            {
+                title: '写SQL像写作文？业务同学的取数困局，我用 Claude Code 造了一个懂业务的SQL查询SKILL',
+                date: '2026-03-12',
+                tag: '数据分析',
+                content: `
+                    <p>临时的分析需求，最头疼的不是分析，是取数。系统固定的报表字段不全，申请新增要等排期。想自己从数据库读取？涉及七八张表，关系是什么，脑子一片空白。直到我造了一个懂业务的SQL查询助手。</p>
+                    <h2>业务同学的痛点</h2>
+                    <p>很多业务同学都有这样的经历：想要一个数据，但系统报表没有，找数据团队排期要等一周。自己写SQL？表结构不懂，字段含义不清楚，写出来的SQL跑不通。</p>
+                    <h2>解决方案：SQL查询 SKILL</h2>
+                    <p>我用 Claude Code 封装了一个 SQL 查询 SKILL，把数据库表结构、字段含义、常用查询模板都写进去。</p>
+                    <ul>
+                        <li>输入：用自然语言描述你要什么数据</li>
+                        <li>处理：SKILL 自动匹配表结构，生成 SQL</li>
+                        <li>输出：可执行的 SQL 代码 + 结果解读</li>
+                    </ul>
+                    <blockquote>把数据团队的经验封装成 SKILL，让业务同学也能自助取数。</blockquote>
+                `
+            },
+            {
+                title: '每次数据分析都从0开始？我用Claude Code把3年数分经验封装成了一个SKILL',
+                date: '2026-03-06',
+                tag: '数据分析',
+                content: `
+                    <p>每到月末，打工人头疼的数据复盘就来了。打开Excel，洗数据、画图表、写结论，三小时过去，交了一份差不多的报告。下个月，同样的事再来一遍。数据换了，流程还是一模一样。</p>
+                    <h2>重复劳动的困境</h2>
+                    <p>数据分析师最大的时间浪费，不是分析本身，而是重复的流程：取数 → 清洗 → 分析 → 可视化 → 写结论。每个月都是同样的步骤，只是数据不同。</p>
+                    <h2>SKILL 封装思路</h2>
+                    <p>我把3年数据分析的经验，封装成了一个可复用的 SKILL：</p>
+                    <ul>
+                        <li>分析框架模板（不同业务场景对应不同框架）</li>
+                        <li>数据清洗规则（常见异常值的处理方式）</li>
+                        <li>可视化规范（什么数据用什么图表）</li>
+                        <li>结论撰写模板（如何从数据中提炼洞察）</li>
+                    </ul>
+                    <blockquote>把隐性经验变成显性资产，让 AI 继承你的分析方法论。</blockquote>
+                `
+            },
+            {
+                title: '用NotebookLM和YouMind，我把播客变成了"有人味"的健康行动指南',
+                date: '2026-02-16',
+                tag: '内容沉淀',
+                content: `
+                    <p>拿到体检报告，我盯着那些箭头和数值发了很久的呆。医生说注意饮食和运动，具体怎么做？我决定围绕健康主题，听跟我体检报告异常指标相关的播客，生成一份个性化的健康行动手册。</p>
+                    <h2>从体检报告出发</h2>
+                    <p>体检报告上有很多指标异常，但医生只能给笼统的建议。我想知道：针对我的具体情况，应该怎么做？</p>
+                    <h2>工具组合</h2>
+                    <ul>
+                        <li>NotebookLM：把播客内容变成可检索的知识库</li>
+                        <li>YouMind：从播客中提取关键信息和行动建议</li>
+                        <li>ChatGPT：整合信息，生成个性化的行动指南</li>
+                    </ul>
+                    <blockquote>播客的价值不在于"听完"，而在于"行动"。AI 帮你把听到的变成做到的。</blockquote>
+                `
+            },
+            {
+                title: '听了 960 小时播客，忘了 99%，留下的1% 是什么....',
+                date: '2026-02-03',
+                tag: '内容沉淀',
+                content: `
+                    <p>近三年听了960小时播客，相当于120个工作日。但如果问我记住了什么，可能不到1%。听播客就像过耳朵，左耳进右耳出。如果听播客的目的不是听完，而是行动，那该怎么办？</p>
+                    <h2>播客的困境</h2>
+                    <p>播客是很好的学习媒介，但有一个致命问题：听完就忘。我们花了大量时间听，但真正内化的很少。</p>
+                    <h2>解决方案：AI 辅助的主动聆听</h2>
+                    <ul>
+                        <li>听之前：让 AI 帮我列出这期播客的核心问题</li>
+                        <li>听的时候：带着问题去听，标记关键信息</li>
+                        <li>听之后：让 AI 帮我整理笔记，提炼行动项</li>
+                    </ul>
+                    <blockquote>从"被动听"变成"主动学"，AI 是你的学习伙伴。</blockquote>
+                `
+            },
+            {
+                title: '让长播客成为对话的伙伴，用 NotebookLM 深度学习与思考',
+                date: '2026-01-24',
+                tag: '内容沉淀',
+                content: `
+                    <p>YouTube上有非常多优质播客节目，但听完除了获得几个听起来很厉害的概念，脑袋还是空空如也。怎么把信息连接起来？我用NotebookLM把播客变成自己的知识资产。</p>
+                    <h2>NotebookLM 是什么？</h2>
+                    <p>NotebookLM 是 Google 推出的 AI 笔记工具，可以把你的文档、音频变成可对话的知识库。</p>
+                    <h2>我的使用方法</h2>
+                    <ul>
+                        <li>把播客的音频/文字稿上传到 NotebookLM</li>
+                        <li>让 AI 生成播客摘要和关键概念</li>
+                        <li>向 AI 提问，深入理解播客内容</li>
+                        <li>把多期播客的内容关联起来，形成知识网络</li>
+                    </ul>
+                    <blockquote>播客不再是"听过就忘"，而是变成你可以随时对话的知识伙伴。</blockquote>
+                `
+            },
+            {
+                title: '正式 PPT 不敢用 AI ？有品牌感、专业度、能二创可以这样做',
+                date: '2026-01-08',
+                tag: 'AI做PPT',
+                content: `
+                    <p>AI直接生成的PPT，有时候很热闹但没什么用。分享一个真实案例：如何让AI当辅助，生成带品牌视觉、正式场合能用的PPT。三步搞定：想大纲、说录音、画PPT。</p>
+                    <h2>AI PPT 的常见问题</h2>
+                    <p>直接用 AI 生成的 PPT 通常有以下问题：</p>
+                    <ul>
+                        <li>内容泛泛，缺乏深度</li>
+                        <li>视觉风格不统一，没有品牌感</li>
+                        <li>不方便二次编辑和调整</li>
+                    </ul>
+                    <h2>我的解决方案</h2>
+                    <p>三步法：想大纲 → 说录音 → 画PPT</p>
+                    <ul>
+                        <li>Step 1：用 AI 帮你梳理 PPT 大纲和叙事逻辑</li>
+                        <li>Step 2：用语音输入，把想法快速转化为文字</li>
+                        <li>Step 3：用 AI 生成 PPT 初稿，手动调整品牌元素</li>
+                    </ul>
+                    <blockquote>AI 是辅助，不是替代。人的判断力和品牌意识，才是 PPT 的灵魂。</blockquote>
+                `
+            },
+            {
+                title: 'AI 做 PPT：终于可以从从容容、游刃有余....',
+                date: '2025-12-15',
+                tag: 'AI做PPT',
+                content: `
+                    <p>马上开周会了，老板突然Q你做AI提效分享，还有一小时怎么办？分享一个方法，帮你1小时内完成PPT，还能把隐性经验变成值钱的个人资产。</p>
+                    <h2>紧急场景的应对</h2>
+                    <p>职场中经常遇到这种场景：突然要做分享，时间很紧。以前会手忙脚乱，现在有了 AI，可以从从容容。</p>
+                    <h2>1小时完成PPT的方法</h2>
+                    <ul>
+                        <li>0-10分钟：让 AI 帮你梳理分享主题和大纲</li>
+                        <li>10-25分钟：用语音输入，把经验快速转化为文字</li>
+                        <li>25-45分钟：让 AI 生成 PPT 初稿</li>
+                        <li>45-60分钟：手动调整细节，加入个人风格</li>
+                    </ul>
+                    <blockquote>AI 不是让你"偷懒"，而是让你把时间花在真正重要的事情上——思考和表达。</blockquote>
+                `
+            }
+        ];
+
+        // ===== Tool Detail Data =====
+        const toolDetails = {
+            news: {
+                title: '📰 AI资讯',
+                desc: '获取AI信息的渠道，把自己浸泡在 AI 资讯中。以下是我日常关注的AI信息来源：',
+                items: [
+                    { name: '机器之心', desc: '国内最专业的AI媒体之一，覆盖前沿论文解读、行业动态、产品评测', tags: ['媒体', '中文'] },
+                    { name: '量子位', desc: '聚焦AI和前沿科技，内容通俗易懂，适合快速了解行业动态', tags: ['媒体', '中文'] },
+                    { name: 'The Batch (deeplearning.ai)', desc: '吴恩达团队的周报，精选AI领域最重要的新闻和论文', tags: ['Newsletter', '英文'] },
+                    { name: 'Ben\'s Bites', desc: '每日AI产品速递，快速了解市场上有哪些新工具', tags: ['Newsletter', '英文'] },
+                    { name: 'Twitter/X AI圈', desc: '关注 @kaboroevich, @_akhaliq 等账号，第一时间获取论文和产品动态', tags: ['社交媒体', '英文'] },
+                    { name: '即刻AI相关圈子', desc: '国内AI从业者最活跃的社区之一，讨论质量高', tags: ['社区', '中文'] }
+                ]
+            },
+            products: {
+                title: '🛠️ AI 产品/工具',
+                desc: '日常使用并推荐的 AI 工具和工作流，按使用场景分类：',
+                items: [
+                    { name: 'ChatGPT Plus', desc: '日常对话、写作辅助、代码调试的首选，GPT-4o 的多模态能力很强', tags: ['对话', '通用'] },
+                    { name: 'Claude', desc: '长文本处理和代码能力突出，适合深度分析和复杂任务', tags: ['对话', '代码'] },
+                    { name: 'NotebookLM', desc: 'Google 的 AI 笔记工具，把文档变成可对话的知识库', tags: ['学习', '笔记'] },
+                    { name: 'Midjourney', desc: 'AI 绘画工具，生成高质量的插画和设计素材', tags: ['设计', '创意'] },
+                    { name: 'Cursor', desc: 'AI 编程编辑器，写代码效率提升3倍以上', tags: ['代码', '开发'] },
+                    { name: 'Gamma', desc: 'AI 生成 PPT，适合快速出初稿，再手动调整', tags: ['PPT', '办公'] },
+                    { name: '飞书妙记', desc: '会议录音转文字，自动生成会议纪要和行动项', tags: ['会议', '办公'] },
+                    { name: '剪映', desc: '视频剪辑工具，AI 自动字幕、智能剪辑功能很实用', tags: ['视频', '创意'] }
+                ]
+            },
+            prompts: {
+                title: '💡 Prompt 库',
+                desc: '沉淀自己的 Prompt 和使用技巧，按场景分类：',
+                items: [
+                    { name: '数据分析 Prompt', desc: '让 AI 帮你定义分析问题、设计指标体系、解读数据洞察的模板', tags: ['数据分析', '模板'] },
+                    { name: '写作辅助 Prompt', desc: '文章大纲生成、段落润色、标题优化的 Prompt 集合', tags: ['写作', '模板'] },
+                    { name: '会议纪要 Prompt', desc: '把会议录音转文字后，让 AI 提炼关键决策和行动项', tags: ['办公', '模板'] },
+                    { name: '学习辅助 Prompt', desc: '让 AI 当你的学习伙伴，帮你预习、答疑、复习', tags: ['学习', '模板'] },
+                    { name: 'PPT 大纲 Prompt', desc: '快速生成 PPT 结构和叙事逻辑的 Prompt', tags: ['PPT', '模板'] },
+                    { name: 'SQL 生成 Prompt', desc: '用自然语言描述需求，让 AI 生成可执行的 SQL 代码', tags: ['代码', '模板'] }
+                ]
+            },
+            skills: {
+                title: '⚙️ Skills',
+                desc: '封装好的 AI 工作流 SKILL，把复杂任务变成可复用的流程：',
+                items: [
+                    { name: '数据分析 SKILL', desc: '从问题定义到洞察产出的完整分析流程，包含框架模板和清洗规则', tags: ['数据分析', '工作流'] },
+                    { name: 'SQL 查询 SKILL', desc: '懂业务的 SQL 查询助手，自然语言转 SQL，自动匹配表结构', tags: ['代码', '工作流'] },
+                    { name: '播客学习 SKILL', desc: '把播客变成知识资产的工作流：预习→聆听→整理→行动', tags: ['学习', '工作流'] },
+                    { name: 'PPT 制作 SKILL', desc: '从大纲到成稿的 PPT 制作流程，包含品牌元素和叙事逻辑', tags: ['PPT', '工作流'] },
+                    { name: '内容创作 SKILL', desc: '从选题到发布的完整内容创作流程，AI 辅助每个环节', tags: ['写作', '工作流'] }
+                ]
+            }
+        };
+
+        // ===== Splash Screen =====
+        function enterSite() {
+            document.getElementById('splash').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+            }, 600);
+        }
+
+        // ===== Page Navigation =====
+        function showPage(pageName) {
+            // Hide all pages and details
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('articleDetail').classList.remove('active');
+            document.getElementById('articleDetail').style.display = 'none';
+            document.getElementById('toolDetail').classList.remove('active');
+            document.getElementById('toolDetail').style.display = 'none';
+
+            // Show selected page
+            document.getElementById('page-' + pageName).classList.add('active');
+
+            // Update nav
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageName) link.classList.add('active');
+            });
+
+            window.scrollTo(0, 0);
+            document.getElementById('navLinks').classList.remove('open');
+        }
+
+        // ===== Filter Cases =====
+        function filterCases(category, el) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+
+            document.querySelectorAll('.case-item').forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'grid';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // ===== Show Article Detail =====
+        function showArticle(index) {
+            const article = articles[index];
+            const html = `
+                <div class="article-meta">
+                    <span>${article.date}</span>
+                    <span class="case-tag">${article.tag}</span>
+                </div>
+                <h1>${article.title}</h1>
+                <div class="article-content">${article.content}</div>
+            `;
+            document.getElementById('articleContent').innerHTML = html;
+
+            // Hide all pages, show article
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('articleDetail').style.display = 'block';
+            document.getElementById('articleDetail').classList.add('active');
+
+            // Update nav - highlight cases
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === 'cases') link.classList.add('active');
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        function backToCases() {
+            document.getElementById('articleDetail').classList.remove('active');
+            document.getElementById('articleDetail').style.display = 'none';
+            document.getElementById('page-cases').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // ===== Show Tool Detail =====
+        function showToolDetail(type) {
+            const detail = toolDetails[type];
+            let itemsHtml = detail.items.map(item => `
+                <div class="tool-list-item">
+                    <h4>${item.name}</h4>
+                    <p>${item.desc}</p>
+                    <div class="tool-list-tags">
+                        ${item.tags.map(t => `<span class="tool-list-tag">${t}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const html = `
+                <h1>${detail.title}</h1>
+                <p class="tool-detail-desc">${detail.desc}</p>
+                <div class="tool-list">${itemsHtml}</div>
+            `;
+            document.getElementById('toolDetailContent').innerHTML = html;
+
+            // Hide all pages, show tool detail
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('toolDetail').style.display = 'block';
+            document.getElementById('toolDetail').classList.add('active');
+
+            // Update nav
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === 'tools') link.classList.add('active');
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        function backToTools() {
+            document.getElementById('toolDetail').classList.remove('active');
+            document.getElementById('toolDetail').style.display = 'none';
+            document.getElementById('page-tools').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // ===== Navbar scroll =====
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // ===== Mobile menu =====
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('open');
+        });
+    </script>
+</body>
+</html>
